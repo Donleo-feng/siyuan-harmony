@@ -1,118 +1,128 @@
-[中文](README.zh-CN.md)
+# 思源笔记 · 鸿蒙版（解锁版）
+
+> `v3.8.12` · **稳定版（Stable）** · arm64-v8a · HarmonyOS 6.0 及以上 · 非官方构建
 
 > [!WARNING]
-> **This is an unofficial "unlock" build of SiYuan — not affiliated with, or authorised by, b3log / siyuan-note.**
+> **本项目是思源笔记的「解锁版」非官方分支，与 b3log / siyuan-note 官方无关，也未获授权。**
 >
-> * Patch set comes from [`appdev/siyuan-unlock`](https://github.com/appdev/siyuan-unlock), a community unlock patch set
-> * This repository only provides the HarmonyOS shell and its build output; **no official cloud service** is included
-> * For personal study and self-use only. Do not redistribute commercially. Please
->   [buy an official subscription](https://b3log.org/siyuan/pricing.html) if you use it daily
+> * 补丁来自社区解锁补丁集 [`appdev/siyuan-unlock`](https://github.com/appdev/siyuan-unlock)
+> * 本仓库只提供鸿蒙（HarmonyOS）客户端外壳与构建产物，**不提供**任何官方云服务
+> * 仅供个人学习与自用，请勿商用或二次分发；长期使用建议
+>   [购买官方订阅](https://b3log.org/siyuan/pricing.html)支持开发者
 
 > [!NOTE]
-> **This is the `harmony-3.8.12` branch of a fork — build- and device-verified.**
+> **本仓库 `harmony-3.8.12` 分支，已完成构建与真机验证，当前标记为稳定版。**
 >
-> Built with DevEco Studio 26.0.1.450 / HarmonyOS SDK 26.0.1 (API 26), verified on a
-> HarmonyOS 7.0 device. It carries a small set of fixes that are required for the app to
-> start at all: an `onnxruntime` link-path fix, a bundled `liblog.so`, a native-module
-> import fix, and startup error fallbacks. All changes are listed in
-> [BUILD.md](BUILD.md) and kept minimal so the branch can be merged back into `main`.
+> 使用 DevEco Studio 26.0.1.450 / HarmonyOS SDK 26.0.1 (API 26) 构建，在 HarmonyOS 7.0
+> 真机上验证通过。分支包含一组**应用能否启动**所必需的修复：`onnxruntime` 链接路径、
+> 随包 `liblog.so`、原生模块导入方式、启动失败兜底。全部改动在
+> [BUILD.md](BUILD.md) 中逐条列出，并刻意保持最小化，便于合并回 `main`。
 >
-> * What this HAP is made of: **[What the HAP is made of](#what-the-hap-is-made-of)**
-> * Prebuilt unsigned HAP: **[Releases](https://github.com/Donleo-feng/siyuan-harmony/releases/tag/harmony-v3.8.12)**
-> * `entry/libs/*.so` and `rawfile/app.zip` are **not** tracked in Git (size); see
->   [BUILD.md § 2](BUILD.md#二仓库缺失的二进制文件) before building from a fresh clone.
+> * 这个 HAP 由什么组成：**[这个 HAP 是怎么来的](#这个-hap-是怎么来的)**
+> * 预编译未签名 HAP：**[Releases · v3.8.12 稳定版](https://github.com/Donleo-feng/siyuan-harmony/releases/tag/harmony-v3.8.12)**
+> * `entry/libs/*.so` 与 `rawfile/app.zip` **未**纳入 Git（体积原因），从全新克隆构建前
+>   请先看 [BUILD.md 第二节](BUILD.md#二仓库缺失的二进制文件)。
 
-## Unlock build
+## 🔓 解锁版说明
 
-This project is an **unlocked (unofficial) fork of SiYuan**: upstream 3.8.12 source, the community
-patch set [`appdev/siyuan-unlock`](https://github.com/appdev/siyuan-unlock) applied on top, then
-packaged into a HAP by this HarmonyOS shell.
+本项目是**思源笔记的解锁版（unlock）非官方分支**：取官方 3.8.12 源码，打上社区补丁集
+[`appdev/siyuan-unlock`](https://github.com/appdev/siyuan-unlock)，再由本鸿蒙壳工程打成 HAP。
 
-**Relationship to upstream**: not official, not authorised by b3log / siyuan-note, unrelated to the
-official release. This repository ships the HarmonyOS shell and build output only, and provides
-**no official cloud service**.
+**与官方的关系**：非官方、未获 b3log / siyuan-note 授权，与官方发行版无关。本仓库只提供
+鸿蒙客户端外壳与构建产物，**不提供**任何官方云服务。
 
-### Patches applied
+### 已应用的补丁
 
-| Patch | Effect | Status |
+| 补丁 | 作用 | 状态 |
 | --- | --- | --- |
-| `mock-vip-user` | Kernel keeps a local account-free identity in place of the official membership check | Applied |
-| `anonymous-telemetry` | Telemetry anonymised, aggregates only | Applied |
-| `disable-update` | Auto update check and installer download disabled | Applied |
-| `default-config` | Defaults to Chinese UI, close button minimises instead of quitting | Applied |
-| `hide-account-entry` | Hides the account login entry | Not applied (needs frontend rebuild) |
-| `qingyu-storage` | Replaces official cloud storage with self-hosted S3 | Not applied (needs frontend rebuild) |
+| `mock-vip-user` | 内核内置本地免登录身份，替代官方会员校验 | ✅ 已应用 |
+| `anonymous-telemetry` | 遥测匿名化，只上报聚合数据 | ✅ 已应用 |
+| `disable-update` | 关闭自动更新检查与安装包下载 | ✅ 已应用 |
+| `default-config` | 默认中文界面，关闭按钮改为最小化 | ✅ 已应用 |
+| `hide-account-entry` | 隐藏账号登录入口 | ❌ 未应用（需重编前端） |
+| `qingyu-storage` | 用自建 S3 替代官方云存储 | ❌ 未应用（需重编前端） |
 
-### What this means
+### 这意味着什么
 
-* **Account & sync** — the login page is still shown (account entry is not hidden); local features
-  work without signing in
-* **Cloud services** — official sync and cloud AI depend on the official account and servers; this
-  build does not provide them
-* **Updates** — disabled; upgrading means downloading a new package
-* **Shell integration** — on HarmonyOS, `org.b3log.siyuan.ho` is a third-party bundle id, so the
-  official app and this one can coexist
+* **账号与同步**：登录页仍会显示（账号入口没有隐藏）；不登录也能正常使用本地功能
+* **云端服务**：官方云同步、云端 AI 依赖官方账号与服务端，本包**不提供**这些能力
+* **自动更新**：已关闭，升级需要重新下载安装包
+* **与官方版共存**：鸿蒙包名是第三方的 `org.b3log.siyuan.ho`，可与官方版同时安装
 
-### Notice
+### 合规提示
 
-The unlock build bypasses the official membership check. Use it for personal study and testing
-only; do not use it commercially or redistribute it. If you rely on SiYuan daily, please
-[buy an official subscription](https://b3log.org/siyuan/pricing.html) to support its development.
+解锁版绕过了官方会员校验，仅供个人学习、研究、自用。请勿用于商业用途或二次分发。
+如果长期使用思源，建议[购买官方订阅](https://b3log.org/siyuan/pricing.html)支持开发者。
 
-## What the HAP is made of
+## 这个 HAP 是怎么来的
 
-The installer in [Releases](https://github.com/Donleo-feng/siyuan-harmony/releases/tag/harmony-v3.8.12)
-is not produced by this repository alone. It is assembled from three parts:
+[Releases](https://github.com/Donleo-feng/siyuan-harmony/releases/tag/harmony-v3.8.12) 里的安装包
+不是只由本仓库构建出来的，它由三部分合成：
 
-| Part | Role |
+| 组成部分 | 作用 |
 | --- | --- |
-| [`siyuan-note/siyuan`](https://github.com/siyuan-note/siyuan) v3.8.12 | Upstream source: the web frontend and the Go kernel |
-| [`appdev/siyuan-unlock`](https://github.com/appdev/siyuan-unlock) | Patch set applied on top of the upstream source (unlocked build) |
-| This repository, `siyuan-harmony` | HarmonyOS shell: ArkTS container, native module bridge, HAP packaging |
+| [`siyuan-note/siyuan`](https://github.com/siyuan-note/siyuan) v3.8.12 | 官方源码：网页前端 + Go 内核 |
+| [`appdev/siyuan-unlock`](https://github.com/appdev/siyuan-unlock) | 解锁补丁：打在官方源码上，得到解锁版内核 |
+| 本仓库 `siyuan-harmony` | 鸿蒙壳工程：ArkTS 容器、原生模块桥接、打包成 HAP |
 
-In one line: **upstream source + unlock patches = unlocked kernel, then packaged into a HAP
-by this shell project.**
+一句话：**官方源码 + 解锁补丁 = 解锁内核，再由本壳工程打成 HAP。**
 
-Build order:
+构建顺序：
 
-1. Fetch the siyuan v3.8.12 source tree
-2. Apply the unlock patches to it
-3. Cross-compile the Go kernel into `libkernel.so`
-4. Pack the frontend resources into `entry/src/main/resources/rawfile/app.zip`
-5. Build this shell project with hvigor, then sign
+1. 取 siyuan v3.8.12 源码
+2. 把 unlock 补丁打到源码上
+3. 将 Go 内核交叉编译成 `libkernel.so`
+4. 前端资源打包成 `entry/src/main/resources/rawfile/app.zip`
+5. 用 hvigor 编译本壳工程，再签名
 
-Steps, parameters and pitfalls: [BUILD.md](BUILD.md).
+具体步骤、编译参数和踩过的坑见 [BUILD.md](BUILD.md)。
 
-## Overview
+## 当前版本
 
-* Please go to [SiYuan issues](https://github.com/siyuan-note/siyuan/issues) to report issues/consult discussions
-* Code contributions are welcome
+| 项目 | 值 |
+| --- | --- |
+| 版本 | 3.8.12（内核与前端同版本） |
+| 状态 | **稳定版 / Stable**（真机验证通过） |
+| 包名 | `org.b3log.siyuan.ho` |
+| 架构 | arm64-v8a（64 位 ARM 真机；不支持 x86_64 模拟器） |
+| 系统要求 | HarmonyOS 6.0 及以上（API 26 构建，HarmonyOS 7.0 真机验证） |
+| 前端资源 | 由 v3.8.12 源码自建（`app.zip` 未入 Git） |
+| 内核 | `libkernel.so`，Go 交叉编译 + 4 个解锁补丁 |
 
-## Construction guide
+下载与安装说明见
+[Releases · harmony-v3.8.12](https://github.com/Donleo-feng/siyuan-harmony/releases/tag/harmony-v3.8.12)，
+该包**未签名**，需自备证书签名后安装。
 
-1. Refer to [SiYuan Development Guide](https://github.com/siyuan-note/siyuan/blob/master/.github/CONTRIBUTING.md) to compile the kernel
-2. Build the native OCR runtime from the official ONNX Runtime v1.24.3 checkout with `python3 ../siyuan/scripts/build-ocr-harmony.py --source <onnxruntime-checkout> --ndk <sdk-native-directory> --protoc <host-protoc-3.21.12> --output entry/libs --arch arm64-v8a --work-dir <build-directory>`. The script adapts a separate source copy for Harmony Clang 15, retaining FP32/INT8 NEON inference and disabling BF16/FP16 vector paths and I8MM optimizations. The working directory retains sources, dependencies and compiled objects so the same command can resume after a failure; use a new working directory when changing the architecture, SDK or source adaptations. Use `--arch x86_64` for the emulator. CMake refuses to package a missing runtime
-3. Prepare the bundled models with `python3 ../siyuan/scripts/prepare-ocr.py`; package `stage/ocr/models` and the license files in the resources alongside the frontend. Android and desktop runtime directories under `stage/ocr/runtime` are excluded from the mobile resource bundle
-4. Copy the resource files and package it in entry/src/main/resources/rawfile/app.zip
+## 概述
+
+* 报告问题/咨询讨论请到 [SiYuan issues](https://github.com/siyuan-note/siyuan/issues)
+* 欢迎参与代码贡献
+
+## 搭建步骤
+
+1. 参考[思源笔记开发指南](https://github.com/siyuan-note/siyuan/blob/master/.github/CONTRIBUTING.zh-CN.md)编译内核
+2. 使用官方 ONNX Runtime v1.24.3 检出目录构建原生 OCR 运行库：`python3 ../siyuan/scripts/build-ocr-harmony.py --source <onnxruntime-checkout> --ndk <sdk-native-directory> --protoc <host-protoc-3.21.12> --output entry/libs --arch arm64-v8a --work-dir <build-directory>`。脚本在独立副本中适配鸿蒙 Clang 15，保留 FP32/INT8 NEON 推理，关闭 BF16/FP16 向量路径和 I8MM 优化。工作目录保留源码、依赖和编译产物，失败后可使用相同命令继续；更换架构、SDK 或源码适配后需使用新的工作目录。模拟器使用 `--arch x86_64`。缺少运行库时，CMake 会明确拒绝打包
+3. 执行 `python3 ../siyuan/scripts/prepare-ocr.py` 准备内置模型，将 `stage/ocr/models` 和许可证文件随前端资源打包。移动端资源包需排除 `stage/ocr/runtime` 中的 Android 和桌面运行库目录
+4. 拷贝资源文件并打包 entry/src/main/resources/rawfile/app.zip
    * appearance
    * guide
    * stage
    * changelogs
 
-For unreliable networks, use `--deps-mirror <mirror-directory>` to provide the local dependency mirror supported by upstream CMake. Store archives under their original URL host and path, for example `<mirror-directory>/github.com/onnx/onnx/archive/refs/tags/v1.20.1.zip`. The pinned source's `cmake/deps.txt` defines the versions and checksums, which CMake still verifies. Dependencies absent from the mirror are downloaded from upstream.
+网络不稳定时，可通过 `--deps-mirror <mirror-directory>` 使用上游 CMake 支持的本地依赖镜像。镜像内按原始下载 URL 的域名和路径保存压缩包，例如 `<mirror-directory>/github.com/onnx/onnx/archive/refs/tags/v1.20.1.zip`；版本和校验值以固定源码中的 `cmake/deps.txt` 为准，CMake 仍会校验文件。未缓存的依赖会从上游下载。
 
-Directory structure reference:
+目录结构参考：
 
 ![project-tree](project-tree.png)
 
 ![app.zip](app-zip.png)
 
-## Standalone Markdown host
+## 独立 Markdown 宿主
 
-The shared frontend resource bundle must include `stage/build/markdown/` and `appearance/langs/`. `MarkdownAbility` opens the editor without starting the workspace or Go kernel. It uses a restricted native message channel, native file grants, and private recovery records excluded from system backup. Save As chooses a directory and then a new filename so the host can reserve the target before creating it. Writable providers use checked in-place writes; the receipt means the provider accepted the content, not that cloud synchronization has finished. Persistent permission is attempted when supported; otherwise the editor reports temporary permission.
+共享前端资源包需包含 `stage/build/markdown/` 和 `appearance/langs/`。`MarkdownAbility` 打开编辑器时不启动工作空间或 Go 内核，使用受限原生消息通道、原生文件授权，以及排除系统备份的私有恢复记录。另存为先选择目录，再输入尚不存在的文件名，以便宿主在创建目标前预留。可写提供方使用写前复核、写后核验的原位写入；保存回执表示提供方已接收内容，不表示云端同步完成。平台支持时尝试持久授权，否则界面提示临时授权。
 
-The file panel lists real folders and `.md`/`.markdown` documents lazily. A single-file grant does not authorize its parent directory: choose a folder when prompted; cancelling leaves the current document editable. Folder grants are separate from image grants. Switching reads and reserves the next document before saving or retaining the current draft, then changes the document inside the same editor container. The panel keeps its root for documents inside it, remembers width and expansion in a separate versioned private record, and refreshes through directory watchers with foreground polling for providers that do not support watching. Directory metadata calls convert authorized URIs to native paths for API 18–20 compatibility; they do not rely on URI support introduced in API 22.
+文件面板按需列出真实目录和 `.md`、`.markdown` 文档。单文件授权不包含父目录权限，需要时由用户选择文件夹；取消后仍可编辑当前文稿，目录授权也不扩展图片读取权限。切换前先读取并预留下一文件，再保存当前文稿或保留草稿，最后在同一编辑容器内更换文档。根目录内切换保持当前根目录，展开状态与宽度存入独立、带版本的私有记录；目录监听与前台轮询共同处理文件变化，不支持监听的提供方使用轮询。目录元数据查询在原生侧把已授权 URI 转换为路径，兼容 API 18–20，不依赖 API 22 才支持的 URI 查询。
 
-`MarkdownAbility` shares the application process. Normal workspace closure defers process exit while Markdown documents remain open, but a Go panic or process termination can still stop the editor. Recovery then depends on the private records already persisted. Original-file writes are limited to 64 KiB of UTF-8, including a BOM; private drafts have an independent 16 MiB content budget. Static assets and raster images have separate 16 MiB and 32 MiB limits.
+`MarkdownAbility` 与应用共享进程。正常关闭工作空间时，只要 Markdown 文档仍打开就延迟进程退出；Go panic 或整个进程被终止仍可能结束编辑器，此时恢复依赖已经持久化的私有记录。原文件写入上限为含 BOM 的 64 KiB UTF-8，私有草稿使用独立的 16 MiB 内容预算；静态资源和栅格图片分别使用独立的 16 MiB、32 MiB 限额。
 
-Run `node --test scripts/markdown.test.cjs scripts/exit.test.cjs` for provider fault injection and lifecycle tests. `node scripts/markdown-typecheck.cjs --arkts --ui` uses the installed Harmony SDK for checks without building the application; set `DEVECO_STUDIO_HOME` when needed and use `--warnings` to inspect SDK diagnostics. Tests use injected provider operations and do not replace device verification of ArkWeb initialization, document providers, persistent grants, lifecycle callbacks, or system backup exclusion.
+通过 `node --test scripts/markdown.test.cjs scripts/exit.test.cjs` 运行提供方故障注入和生命周期测试。`node scripts/markdown-typecheck.cjs --arkts --ui` 使用已安装的 Harmony SDK 检查代码，不构建应用；需要时设置 `DEVECO_STUDIO_HOME`，使用 `--warnings` 查看 SDK 提示。测试使用注入的提供方操作，不能替代设备上的 ArkWeb 初始化、文档提供方、持久授权、生命周期回调和系统备份排除验证。
