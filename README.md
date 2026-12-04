@@ -47,7 +47,27 @@
 * **账号与同步**：账号区块与登录入口已隐藏，设置里只剩同步配置；不登录也能正常使用本地功能
 * **云端服务**：官方云同步、云端 AI 依赖官方账号与服务端，本包**不提供**这些能力
 * **自动更新**：已关闭，升级需要重新下载安装包
-* **与官方版共存**：鸿蒙包名是第三方的 `org.b3log.siyuan.ho`，可与官方版同时安装
+* **与官方版互斥**：鸿蒙包名与官方版**完全相同**（`org.b3log.siyuan.ho`），系统视为同一应用，
+  安装会互相覆盖，**只能二选一**。要共存必须换包名重签，见下节
+
+### 与官方版共存（需要改包名）
+
+官方鸿蒙版 [`siyuan-note/siyuan-harmony`](https://github.com/siyuan-note/siyuan-harmony) 的
+`AppScope/app.json5` 里，`bundleName` 同样是 `org.b3log.siyuan.ho`——本仓库 fork 自它，包名没改。
+所以两个应用在系统眼里是同一个，装一边就顶掉另一边。
+
+要共存就改包名重签，四步：
+
+1. 改 `AppScope/app.json5` 的 `"bundleName"`，例如 `com.donleo.siyuan.unlock`
+   （建议同时改 `AppScope/resources/base/element/string.json` 的 `app_name` 加以区分）
+2. **必须重新签名**：已签的 profile（`.p7b`）里写死了 `bundle-name: org.b3log.siyuan.ho`，
+   换包名后签名会校验失败。在 DevEco Studio 打开 `Project Structure → Signing Configs`
+   重新勾选自动签名（会按新包名签发新的 p7b），再 `Build Hap`
+3. 安装：新包名是全新应用，**旧包的工作空间不会跟过来**。迁移办法是在旧包里用 WebDAV
+   同步上传，再在新包里同步拉回；或先导出 data 目录
+4. 注意端口：内核固定监听 `127.0.0.1:6806`，两个应用可以同时安装，但**无法真正同时
+   前台运行**——后启动的那个会等前一个释放端口（`KernelStartup.waitForPort` 轮询）。
+   要做到并行，还需把端口改成可配置，牵涉前端十几处硬编码 URL、CORS 校验与 mDNS 上报
 
 ### 合规提示
 

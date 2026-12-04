@@ -551,3 +551,7 @@ DevEco 自带 JBR 缺 `lib/modules`，java 无法启动。三种解法：换完�
   与内核同为 3.8.12。`stage/ocr/models` 从官方资源原样保留（模型与版本无关）。
 - **OCR**：用占位桩时 OCR 不可用，需真实 `libonnxruntime.so` 与 `stage/ocr/models`。
 - **x86_64 模拟器**：需另建 `--arch x86_64` 的 OCR 运行时与内核。
+- **与官方版互斥**：`AppScope/app.json5` 的 `bundleName` 是 `org.b3log.siyuan.ho`，与官方
+  `siyuan-note/siyuan-harmony` 相同，安装会互相覆盖，只能二选一。共存要改包名，
+  并**重新自动签名**（profile 的 `bundle-name` 与包名绑定），旧包数据不会迁移；
+  端口仍固定 6806，并行运行需另行改造。详见 README「与官方版共存」。
