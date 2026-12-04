@@ -50,7 +50,7 @@
 NAPI 桥，以及把 ③ 和 `app.zip` 装进去打包。所以内核或前端出问题，编译期不会报错，
 只在运行时暴露——这是之前排查很久的根本原因。
 
-### 四个补丁分别做什么
+### 补丁分别做什么
 
 | 补丁 | 改哪里 | 效果 |
 |---|---|---|
@@ -58,16 +58,38 @@ NAPI 桥，以及把 ③ 和 `app.zip` 装进去打包。所以内核或前端�
 | `disable-update` | 内核 `model/updater*.go`、`conf/system.go` | 关闭版本检查与自动更新 |
 | `mock-vip-user` | 内核 `api/setting.go`、`model/cloud_*.go` | 接口认为当前是付费用户，解锁订阅功能 |
 | `anonymous-telemetry` | 内核 `api/usage_telemetry*`、`apicontract/` | 遥测改为匿名实现，不外发 |
+| `hide-account-entry` | 前端 `app/src/config/tabs/syncTab.ts`、`src/layout/topBar.ts` | 设置里不再渲染账号区块，顶栏账号图标点击也不再跳转 |
 
-上游还有两个**纯前端补丁**，本工程没有套用：
+前四个改内核，第五个改前端。**前端补丁必须重编 `app.zip` 才生效**，所以它和内核补丁是
+两条独立的构建路径：内核在 `siyuan` 源码里改完交叉编译，前端在 `app/` 里改完跑 webpack。
 
-- `hide-account-entry` —— 隐藏账号入口，改 `app/src/layout/topBar.ts` 等
-- `qingyu-storage` —— 替换为青云存储，改 `app/src/config/tabs/*.ts`
+`hide-account-entry` 的具体改动只有 6 行删除（见 `scripts/patches/hide-account-entry.patch`）：
 
-这两个改的是 `app/` 下的 TypeScript，**必须重新编译前端才生效**。本工程的 `app.zip`
-虽已由 v3.8.12 源码自建（见 2.4 B 方案），但**仍未套用这两个补丁**，因此登录页照旧显示、
-也不含自建存储。若要启用，在构建前端前先打对应补丁（仓库内 `scripts/apply-qingyu-storage.sh`），
-再跑 `build:app` 等目标。
+```ts
+// src/config/tabs/syncTab.ts
+- import {registerAccountGroup} from "./accountUi";
+  export const registerSyncTab = (tab: SettingTabBuilder) => {
+-     registerAccountGroup(tab);
+      registerSyncGroup(tab);
+
+// src/layout/topBar.ts
+  } else if (targetId === "toolbarVIP" || targetId === "toolbarTitle") {
+-     if (!window.siyuan.config.readonly) {
+-         openSetting(app, "sync");
+-     }
+      event.stopPropagation();
+```
+
+不打这个补丁时，内核 `mock-vip-user` 造出的本地伪身份会被前端渲染成一张账号卡片
+（名称 `-`、邮箱 `xxx@ld246.com`、付费状态「相伴一生」、刷新/管理/登出/注销），
+看起来像「破解后仍显示登录界面」——其实只是账号 UI 还在读那个伪身份。
+
+上游还有一个**纯前端补丁未套用**：
+
+- `qingyu-storage` —— 用自建 S3 替代官方云存储，改 `app/src/config/tabs/*.ts`
+
+它同样要重编前端。本工程未启用，因此不提供自建存储；要启用就在 `app/` 里打补丁后再跑
+`build:app` 等目标（补丁在 `siyuan-unlock` 仓库的 `patches/siyuan/` 下）。
 
 ### 版本对照
 
