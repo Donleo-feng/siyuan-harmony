@@ -65,8 +65,9 @@ NAPI 桥，以及把 ③ 和 `app.zip` 装进去打包。所以内核或前端�
 - `qingyu-storage` —— 替换为青云存储，改 `app/src/config/tabs/*.ts`
 
 这两个改的是 `app/` 下的 TypeScript，**必须重新编译前端才生效**。本工程的 `app.zip`
-取自官方桌面版安装包（未改前端），所以不需要也打不上。若要启用，需先用仓库里的
-`scripts/apply-qingyu-storage.sh` 处理前端再构建前端产物。
+虽已由 v3.8.12 源码自建（见 2.4 B 方案），但**仍未套用这两个补丁**，因此登录页照旧显示、
+也不含自建存储。若要启用，在构建前端前先打对应补丁（仓库内 `scripts/apply-qingyu-storage.sh`），
+再跑 `build:app` 等目标。
 
 ### 版本对照
 
@@ -74,11 +75,10 @@ NAPI 桥，以及把 ③ 和 `app.zip` 装进去打包。所以内核或前端�
 |---|---|---|
 | 内核 | `v3.8.12` | 官方源码 + 4 个补丁 |
 | 壳工程 | 3.8.12 基线 | `siyuan-harmony` |
-| 前端资源 | **3.8.11** | 本机桌面版 `resources` |
+| 前端资源 | `v3.8.12` | 官方 `v3.8.12` 源码自建（`app/`） |
 
-> **注意差一个点**：前端 3.8.11 + 内核 3.8.12，实测可正常运行（前端向后兼容）。
-> 若出现「页面能出来但部分功能报错」，优先怀疑这里。要对齐就用 3.8.12 桌面版资源
-> 重打 `app.zip`。
+> 前端与内核现已同版本。「关于」页显示的版本号取自前端常量 `SIYUAN_VERSION`
+> （构建时由 `app/package.json` 注入），所以只换内核不重编前端，页面仍显示旧版本号。
 
 ### 运行时怎么串起来
 
@@ -206,7 +206,7 @@ int __android_log_vprint(int prio, const char *tag, const char *fmt, va_list ap)
 
 ### 2.4 app.zip
 
-前端资源取自官方桌面版安装目录 `resources/` 下四个子目录：
+前端资源需要四个子目录，打包到 `app.zip` 根目录：
 
 ```
 appearance/   guide/   stage/   changelogs/
@@ -214,13 +214,41 @@ appearance/   guide/   stage/   changelogs/
 
 **必须排除 `stage/ocr/runtime/`**（Android 与桌面运行库，对移动端无用且体积很大）。
 
+来源二选一：
+
+**A. 官方桌面版安装目录 `resources/`**（最省事，但版本取决于装的是哪个版本）
+
 ```bash
 cd "C:/Program Files/SiYuan/resources"
 zip -r -q app.zip appearance guide stage changelogs -x "stage/ocr/runtime/*"
 ```
 
+**B. 用同版本源码自行构建**（推荐，保证前后端版本一致、关于页版本号正确）
+
+```bash
+git clone --depth 1 --branch v3.8.12 --filter=blob:none --sparse https://github.com/siyuan-note/siyuan.git siyuan
+cd siyuan && git sparse-checkout set app scripts appearance guide changelogs kernel/av
+
+cd app && pnpm install
+pnpm run build:app        # 主界面，壳工程默认加载 /stage/build/app/
+pnpm run build:desktop    # 桌面模式 /stage/build/desktop/
+pnpm run build:mobile
+pnpm run build:export
+pnpm run build:markdown   # 独立 Markdown 宿主 /stage/build/markdown/
+```
+
+`app/` 下自带 `appearance/`、`guide/`、`changelogs/`，`stage/ocr/models` 从官方资源
+补进来即可，然后按上面同样的目录结构压缩（`zip` 或 Python `zipfile` 都行）。
+
+> `kernel/av` 必须一起检出：`app/src` 会引用其中的 `lunar_calendar_data.json`，
+> 缺了 webpack 直接报模块找不到。
+
 放到 `entry/src/main/resources/rawfile/app.zip`。首启解压到 `filesDir/app/`，
 版本号写入同目录 `VERSION` 文件，用于判断是否需要重新解压。
+
+> `VERSION` 里写的是 **HAP 的 `versionCode`**（`AppScope/app.json5`），不是思源版本号。
+> 换了 `app.zip` 却没改 `versionCode`，设备会认为无需解压、继续用旧前端——
+> **每次替换前端资源，记得把 `versionCode` 加一**。
 
 ---
 
@@ -496,6 +524,8 @@ DevEco 自带 JBR 缺 `lib/modules`，java 无法启动。三种解法：换完�
 - **未接入 CI**：依赖 148 MB 内核与 65 MB 前端资源，签名需华为账号，建议本地打包。
 - **HAP 体积**：debug 包约 114 MB（内核未 strip）。`llvm-strip` 后可降到约 40 MB，
   但会丢失内核崩溃时的符号信息。
-- **前端版本**：当前 `app.zip` 取自桌面版 3.8.11，内核为 3.8.12，差一个点。
+- **前端版本**：`app.zip` 由官方 `v3.8.12` 源码自建（`app/` 下 `pnpm install` 后跑
+  `build:app` / `build:desktop` / `build:mobile` / `build:export` / `build:markdown`），
+  与内核同为 3.8.12。`stage/ocr/models` 从官方资源原样保留（模型与版本无关）。
 - **OCR**：用占位桩时 OCR 不可用，需真实 `libonnxruntime.so` 与 `stage/ocr/models`。
 - **x86_64 模拟器**：需另建 `--arch x86_64` 的 OCR 运行时与内核。
